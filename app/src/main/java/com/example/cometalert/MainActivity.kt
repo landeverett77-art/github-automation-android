@@ -42,6 +42,7 @@ class MainActivity : Activity() {
 
     private var me: GeoPoint? = null
     private var started = false
+    private var tracking = false
 
     private val targets = ConcurrentHashMap<String, Target>()
     private val markers = HashMap<String, Marker>()
@@ -158,6 +159,12 @@ class MainActivity : Activity() {
         }
         cameraMonitor.start(intervalMs = 60_000L)
 
+        startTracking()
+    }
+
+    private fun startTracking() {
+        if (tracking) return
+        tracking = true
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
         locationListener = LocationListener { loc ->
             me = GeoPoint(loc.latitude, loc.longitude)
@@ -195,6 +202,9 @@ class MainActivity : Activity() {
         if (started && ::cameraMonitor.isInitialized) {
             cameraMonitor.start(intervalMs = 60_000L)
         }
+        if (started && hasRequiredPermissions()) {
+            startTracking()
+        }
     }
 
     override fun onPause() {
@@ -224,6 +234,8 @@ class MainActivity : Activity() {
     }
 
     private fun stopTracking() {
+        tracking = false
+        ui.removeCallbacks(refreshRunnable)
         locationListener?.let { ll ->
             locationManager?.removeUpdates(ll)
         }

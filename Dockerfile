@@ -39,8 +39,8 @@ COPY . .
 # Set Gradle permissions
 RUN chmod +x gradlew
 
-# Build APK (release)
-RUN ./gradlew clean assembleRelease
+# Build APK (debug)
+RUN ./gradlew clean assembleDebug
 
 # Stage 2: Runtime environment
 FROM eclipse-temurin:17-jdk-jammy
@@ -54,7 +54,7 @@ RUN apt-get update && apt-get install -y \
 WORKDIR /app
 
 # Copy built APK from builder stage
-COPY --from=builder /app/app/build/outputs/apk/release/app-release.apk /app/github-automation.apk
+COPY --from=builder /app/app/build/outputs/apk/debug/app-debug.apk /app/github-automation.apk
 
 # Copy source for reference
 COPY --from=builder /app /app/source
