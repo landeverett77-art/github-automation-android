@@ -1,36 +1,8 @@
-version: '3.8'
-
 services:
-  github-automation-builder:
+  android-apk:
+    image: comet-alert-debug:local
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: github-automation-android
     volumes:
-      - ./build:/app/build
-      - ./app/build/outputs:/app/app/build/outputs
-      - gradle-cache:/root/.gradle
-    environment:
-      - ANDROID_SDK_ROOT=/opt/android-sdk
-      - JAVA_HOME=/opt/java/openjdk
-    ports:
-      - "5037:5037"
-    networks:
-      - automation-network
-
-  # Optional: Emulator service (requires additional setup)
-  # android-emulator:
-  #   image: thyrlian/android-sdk
-  #   container_name: android-emulator
-  #   ports:
-  #     - "5554:5554"
-  #     - "5555:5555"
-  #   networks:
-  #     - automation-network
-
-volumes:
-  gradle-cache:
-
-networks:
-  automation-network:
-    driver: bridge
+      - ./dist:/output

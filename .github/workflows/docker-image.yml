@@ -1,4 +1,4 @@
-name: Docker Image CI
+name: Docker Compose Android Build
 
 on:
   push:
@@ -13,6 +13,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
-    - name: Build the Docker image
-      run: docker build . --file Dockerfile --tag my-image-name:$(date +%s)
+      - uses: actions/checkout@v4
+      - name: Build and export the debug APK with Docker Compose
+        run: |
+          mkdir -p dist
+          docker compose run --build --rm android-apk
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: comet-alert-debug-apk-compose
+          path: dist/comet-alert-debug.apk
+          if-no-files-found: error

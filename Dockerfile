@@ -42,25 +42,11 @@ RUN chmod +x gradlew
 # Build APK (debug)
 RUN ./gradlew clean assembleDebug
 
-# Stage 2: Runtime environment
-FROM eclipse-temurin:17-jdk-jammy
-
-# Install Android platform tools for ADB
-RUN apt-get update && apt-get install -y \
-    android-tools-adb \
-    android-tools-fastboot \
-    && rm -rf /var/lib/apt/lists/*
+# Export stage used by Docker Compose to copy the APK to the host.
+FROM eclipse-temurin:17-jdk-jammy AS apk-exporter
 
 WORKDIR /app
 
-# Copy built APK from builder stage
-COPY --from=builder /app/app/build/outputs/apk/debug/app-debug.apk /app/github-automation.apk
+COPY --from=builder /app/app/build/outputs/apk/debug/app-debug.apk /app/comet-alert-debug.apk
 
-# Copy source for reference
-COPY --from=builder /app /app/source
-
-# Expose port for ADB daemon
-EXPOSE 5037
-
-# Default command - display APK location
-CMD ["sh", "-c", "echo 'GitHub Automation Android APK ready at: /app/github-automation.apk' && tail -f /dev/null"]
+CMD ["cp", "/app/comet-alert-debug.apk", "/output/comet-alert-debug.apk"]
