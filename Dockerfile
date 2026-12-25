@@ -1,7 +1,7 @@
 # Multi-stage build for GitHub Automation Android App
 
 # Stage 1: Build environment
-FROM openjdk:17-jdk-slim as builder
+FROM eclipse-temurin:17-jdk-jammy AS builder
 
 # Install Android SDK tools
 RUN apt-get update && apt-get install -y \
@@ -43,7 +43,7 @@ RUN chmod +x gradlew
 RUN ./gradlew clean assembleRelease
 
 # Stage 2: Runtime environment
-FROM openjdk:17-jdk-slim
+FROM eclipse-temurin:17-jdk-jammy
 
 # Install Android platform tools for ADB
 RUN apt-get update && apt-get install -y \
