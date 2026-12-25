@@ -50,6 +50,7 @@ class MainActivity : Activity() {
     private var locationManager: LocationManager? = null
     private var locationListener: LocationListener? = null
     private val ui = Handler(Looper.getMainLooper())
+    private lateinit var cameraMonitor: CameraMonitor
 
     data class Target(
         val identity: String,
@@ -152,6 +153,11 @@ class MainActivity : Activity() {
         if (started) return
         started = true
 
+        cameraMonitor = CameraMonitor { targetName, reason ->
+            triggerProximityAlert("Camera Alert: $targetName is $reason")
+        }
+        cameraMonitor.start(intervalMs = 60_000L)
+
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
         locationListener = LocationListener { loc ->
             me = GeoPoint(loc.latitude, loc.longitude)
@@ -186,18 +192,35 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         map.onResume()
+        if (started && ::cameraMonitor.isInitialized) {
+            cameraMonitor.start(intervalMs = 60_000L)
+        }
     }
 
     override fun onPause() {
         super.onPause()
         map.onPause()
         stopTracking()
+        if (::cameraMonitor.isInitialized) {
+            cameraMonitor.stop()
+        }
     }
 
     override fun onDestroy() {
         super.onDestroy()
         stopTracking()
+        if (::cameraMonitor.isInitialized) {
+            cameraMonitor.stop()
+        }
         ui.removeCallbacksAndMessages(null)
+    }
+
+    private fun triggerProximityAlert(message: String) {
+        ui.post {
+            status.text = message
+            status.setTextColor(0xFFFF4444.toInt())
+            vibrate()
+        }
     }
 
     private fun stopTracking() {
